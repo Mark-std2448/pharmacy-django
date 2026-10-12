@@ -1,13 +1,33 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+
+class Profile(models.Model):
+    class Role(models.IntegerChoices):
+        UNDEFINED = 0, "Не определено"
+        CLIENT = 1, "Клиент"
+        PHARMACIST = 2, "Фармацевт"
+        ADMIN = 3, "Администратор"
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
+    role = models.IntegerField("Роль", choices=Role.choices, default=Role.CLIENT)
+    phone = models.TextField("Номер телефона", null=True, blank=True)
+    pharmacy_branch = models.ForeignKey("PharmacyBranch", on_delete=models.CASCADE, null=True, blank=True)
+
+    def __str__(self) -> str:
+        return f"{self.user.username} ({self.get_role_display()})"
+
+
+@receiver(post_save, sender=User)
+def create_user_profile(sender, instance, created, **kwargs):
+    if created:
+        Profile.objects.create(user=instance)
 
 
 class Category(models.Model):
     name = models.TextField("Название")
-
-    class Meta:
-        verbose_name = "Категория"
-        verbose_name_plural = "Категории"
 
     def __str__(self) -> str:
         return self.name
@@ -15,10 +35,6 @@ class Category(models.Model):
 
 class Manufacturer(models.Model):
     name = models.TextField("Название производителя")
-
-    class Meta:
-        verbose_name = "Производитель"
-        verbose_name_plural = "Производители"
 
     def __str__(self) -> str:
         return self.name
@@ -29,10 +45,6 @@ class Medicine(models.Model):
     category = models.ForeignKey("Category", on_delete=models.CASCADE, null=True)
     manufacturer = models.ForeignKey("Manufacturer", on_delete=models.CASCADE, null=True)
 
-    class Meta:
-        verbose_name = "Препарат"
-        verbose_name_plural = "Препараты"
-
     def __str__(self) -> str:
         return self.name
 
@@ -40,17 +52,8 @@ class Medicine(models.Model):
 class PharmacyBranch(models.Model):
     address = models.TextField("Адрес аптеки")
 
-    class Meta:
-        verbose_name = "Филиал аптеки"
-        verbose_name_plural = "Филиалы аптек"
-
     def __str__(self) -> str:
         return self.address
-
-
-class Pharmacist(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, null=True)
-    pharmacy_branch = models.ForeignKey("PharmacyBranch", on_delete=models.CASCADE, null=True)
 
 
 class Stock(models.Model):
@@ -60,7 +63,7 @@ class Stock(models.Model):
 
 
 class Sale(models.Model):
-    pharmacist = models.ForeignKey("Pharmacist", on_delete=models.CASCADE, null=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
     date = models.DateTimeField("Дата", auto_now_add=True)
 
 
