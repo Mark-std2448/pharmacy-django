@@ -37,3 +37,18 @@ class MedicineViewSetTestCase(TestCase):
         baker.make(Medicine, _quantity=2)
         r = self.client.get("/api/medicines/")
         assert r.status_code == 200
+
+
+class BranchAndStockTestCase(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+
+    def test_branches_list(self):
+        from pharmacy.models import PharmacyBranch
+        baker.make(PharmacyBranch, _quantity=2)
+        assert self.client.get("/api/branches/").status_code == 200
+
+    def test_stocks_list(self):
+        from pharmacy.models import Stock
+        baker.make(Stock, _quantity=2)
+        assert self.client.get("/api/stocks/").status_code == 200
