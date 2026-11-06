@@ -14,6 +14,7 @@ export default defineConfig({
       '/api': { target: 'http://localhost:8080' },
       '/admin': { target: 'http://localhost:8080' },
       '/static': { target: 'http://localhost:8080' },
+      '/media': { target: 'http://localhost:8080' },
     }
   }
 })
