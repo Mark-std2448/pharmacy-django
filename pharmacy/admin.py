@@ -1,10 +1,19 @@
 from django.contrib import admin
-from pharmacy.models import Category, Medicine, Manufacturer, PharmacyBranch, Stock, Sale, SaleItem
+from pharmacy.models import (
+    Category,
+    Medicine,
+    Manufacturer,
+    PharmacyBranch,
+    Profile,
+    Stock,
+    Sale,
+    SaleItem,
+)
 
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ("id", "name")
+    list_display = ("id", "name", "picture")
 
 
 @admin.register(Medicine)
@@ -14,24 +23,29 @@ class MedicineAdmin(admin.ModelAdmin):
 
 @admin.register(Manufacturer)
 class ManufacturerAdmin(admin.ModelAdmin):
-    list_display = ("id", "name")
+    list_display = ("id", "name", "country")
 
 
 @admin.register(PharmacyBranch)
 class PharmacyBranchAdmin(admin.ModelAdmin):
-    list_display = ("id", "address")
+    list_display = ("id", "name", "address")
+
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "role", "pharmacy_branch", "phone")
 
 
 @admin.register(Stock)
 class StockAdmin(admin.ModelAdmin):
-    list_display = ("id", "medicine", "pharmacy_branch", "quantity")
+    list_display = ("id", "medicine", "pharmacy_branch", "quantity", "price")
 
 
 @admin.register(Sale)
 class SaleAdmin(admin.ModelAdmin):
-    list_display = ("id", "date")
+    list_display = ("id", "user", "pharmacy_branch", "date")
 
 
 @admin.register(SaleItem)
 class SaleItemAdmin(admin.ModelAdmin):
-    list_display = ("id", "sale", "medicine", "quantity")
+    list_display = ("id", "sale", "medicine", "quantity", "price")
