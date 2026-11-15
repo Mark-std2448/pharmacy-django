@@ -1,5 +1,21 @@
+from django.contrib.auth.models import User
 from rest_framework import serializers
-from pharmacy.models import Category, Medicine, Manufacturer, PharmacyBranch, Stock, Sale, SaleItem
+from pharmacy.models import (
+    Category,
+    Manufacturer,
+    Medicine,
+    PharmacyBranch,
+    Profile,
+    Sale,
+    SaleItem,
+    Stock,
+)
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["id", "username", "first_name", "last_name"]
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -14,16 +30,24 @@ class ManufacturerSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
+class PharmacyBranchSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PharmacyBranch
+        fields = "__all__"
+
+
 class MedicineSerializer(serializers.ModelSerializer):
     class Meta:
         model = Medicine
         fields = "__all__"
 
 
-class PharmacyBranchSerializer(serializers.ModelSerializer):
+class ProfileSerializer(serializers.ModelSerializer):
+    user_details = UserSerializer(source="user", read_only=True)
+
     class Meta:
-        model = PharmacyBranch
-        fields = "__all__"
+        model = Profile
+        exclude = ["totp_key"]
 
 
 class StockSerializer(serializers.ModelSerializer):
