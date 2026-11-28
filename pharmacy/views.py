@@ -7,5 +7,8 @@ class ShowMedicinesView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["medicines"] = Medicine.objects.all()
+        medicines = Medicine.objects.all()
+        if not self.request.user.is_authenticated:
+            medicines = medicines.none()
+        context["medicines"] = medicines
         return context
