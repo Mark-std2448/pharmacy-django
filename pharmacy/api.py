@@ -296,6 +296,34 @@ class SaleViewSet(viewsets.ModelViewSet):
             "average_total": average_total,
         })
 
+    @action(detail=False, methods=["GET"])
+    def export(self, request):
+        if not request.user.is_superuser:
+            raise PermissionDenied()
+        sales = self.filter_queryset(self.get_queryset()).order_by("id")
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = "Чеки"
+        sheet.append(["Номер чека", "Дата", "Пользователь", "Филиал", "Позиций", "Сумма, ₽"])
+
+        for sale in sales:
+            items = list(sale.items.all())
+            total_sum = sum(i.quantity * i.price for i in items)
+            sheet.append([
+                sale.id,
+                sale.date.strftime("%Y-%m-%d %H:%M") if sale.date else "",
+                sale.user.username if sale.user else "",
+                str(sale.pharmacy_branch) if sale.pharmacy_branch else "",
+                sum(i.quantity for i in items),
+                total_sum,
+            ])
+
+        buffer = BytesIO()
+        workbook.save(buffer)
+        buffer.seek(0)
+        return FileResponse(buffer, as_attachment=True, filename="sales.xlsx")
+
+
 class SaleItemViewSet(viewsets.ModelViewSet):
     filterset_fields = {
         "sale__id": ["exact"],
