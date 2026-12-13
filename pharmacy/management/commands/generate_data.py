@@ -83,11 +83,8 @@ class Command(BaseCommand):
             )
 
         categories = []
-        groups = list(CATALOG.keys())
-        for i in range(30):
-            group = groups[i % len(groups)]
-            suffix = f" ({i // len(groups) + 1})" if i >= len(groups) else ""
-            category = Category.objects.create(name=f"{group}{suffix}")
+        for group in CATALOG:
+            category = Category.objects.create(name=group)
             file = make_picture(f"Category {category.id}")
             category.picture.save(f"category-{category.id}.jpg", file, save=True)
             categories.append((category, group))
