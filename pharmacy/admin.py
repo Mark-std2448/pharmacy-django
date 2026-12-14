@@ -35,6 +35,9 @@ class PharmacyBranchAdmin(admin.ModelAdmin):
 class ProfileAdmin(admin.ModelAdmin):
     list_display = ("id", "user", "role", "pharmacy_branch", "phone")
 
+    def has_add_permission(self, request):
+        return False
+
 
 @admin.register(Stock)
 class StockAdmin(admin.ModelAdmin):
